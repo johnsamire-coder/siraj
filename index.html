@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0e27">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>سِراج — رفيقك في رحلتك مع الله</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        body{font-family:'Cairo',sans-serif;margin:0;padding:0;overflow-x:hidden}
+        .verse-text{font-family:'Amiri',serif}
+        #splashScreen{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#0a0e27,#1a1a4e,#0d1333);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .8s,transform .8s}
+        #splashScreen.hide{opacity:0;transform:scale(1.1);pointer-events:none}
+        .splash-logo{animation:pulse 2s ease-in-out infinite}
+        @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+        .splash-text{animation:fadeInUp 1s ease .5s both}
+        @keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+        .splash-verse{animation:fadeInUp 1s ease 1s both}
+        .splash-loader{animation:fadeInUp 1s ease 1.5s both}
+        .loader-bar{width:200px;height:3px;background:rgba(251,191,36,.2);border-radius:10px;overflow:hidden}
+        .loader-progress{height:100%;background:linear-gradient(90deg,#fbbf24,#f59e0b);animation:loading 2s ease-in-out forwards}
+        @keyframes loading{from{width:0}to{width:100%}}
+        .page{display:none;min-height:100vh;background:linear-gradient(180deg,#0a0e27,#1a1a4e,#0d1333);animation:fadeIn .4s ease}
+        .page.active{display:block}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        .mood-card{background:rgba(255,255,255,.05);backdrop-filter:blur(10px);border:1px solid rgba(251,191,36,.1);border-radius:20px;padding:20px;text-align:center;cursor:pointer;transition:all .3s}
+        .mood-card:active{transform:translateY(-5px);border-color:rgba(251,191,36,.4);box-shadow:0 10px 40px rgba(251,191,36,.15)}
+        .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,14,39,.95);backdrop-filter:blur(20px);border-top:1px solid rgba(251,191,36,.1);padding:10px 0 20px;z-index:100}
+        .nav-item{display:flex;flex-direction:column;align-items:center;color:rgba(251,191,36,.5);transition:all .3s;cursor:pointer;padding:8px;width:25%}
+        .nav-item.active{color:#fbbf24}
+        .nav-item span{font-size:10px;margin-top:4px}
+        .btn-primary{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#0a0e27;font-weight:700;padding:14px 28px;border-radius:50px;border:none;cursor:pointer;transition:all .3s;box-shadow:0 4px 20px rgba(251,191,36,.3);font-family:'Cairo',sans-serif;font-size:16px}
+        .btn-secondary{background:rgba(255,255,255,.1);color:#fbbf24;padding:14px 28px;border-radius:50px;border:1px solid rgba(251,191,36,.3);cursor:pointer;transition:all .3s;font-family:'Cairo',sans-serif;font-size:16px}
+        .journal-entry{background:rgba(255,255,255,.05);border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid rgba(251,191,36,.1)}
+        .stars{position:fixed;width:100%;height:100%;pointer-events:none;z-index:0}
+        .star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 3s ease-in-out infinite}
+        @keyframes twinkle{0%,100%{opacity:.2}50%{opacity:.8}}
+        .custom-textarea{width:100%;min-height:150px;background:rgba(255,255,255,.05);border:1px solid rgba(251,191,36,.2);border-radius:16px;padding:16px;color:#fff;font-family:'Cairo',sans-serif;font-size:16px;resize:none;outline:none}
+        .question-card{background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.2);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer;transition:all .3s}
+        .question-card.selected{background:rgba(251,191,36,.15);border-color:rgba(251,191,36,.5)}
+        ::-webkit-scrollbar{width:0;height:0}
+        .candle{transition:all .5s}.candle.lit{filter:drop-shadow(0 0 8px #fbbf24) drop-shadow(0 0 20px rgba(251,191,36,.4))}
+        .candle.unlit{opacity:.3;filter:grayscale(1)}
+        @keyframes candleGlow{0%,100%{filter:drop-shadow(0 0 8px #fbbf24) drop-shadow(0 0 20px rgba(251,191,36,.4))}50%{filter:drop-shadow(0 0 12px #fbbf24) drop-shadow(0 0 30px rgba(251,191,36,.6))}}
+        .candle.lit{animation:candleGlow 2s ease-in-out infinite}
+        .notif-banner{position:fixed;top:0;left:0;right:0;z-index:9000;transform:translateY(-100%);transition:transform .4s ease;background:linear-gradient(135deg,#1a1a4e,#0d1333);border-bottom:1px solid rgba(251,191,36,.3);padding:16px 20px;backdrop-filter:blur(20px)}
+        .notif-banner.show{transform:translateY(0)}
+    </style>
+</head>
+<body class="bg-[#0a0e27] text-white">
+<div class="stars" id="stars"></div>
+
+<!-- NOTIFICATION BANNER -->
+<div id="notifBanner" class="notif-banner">
+    <div class="max-w-lg mx-auto flex items-center gap-3">
+        <span class="text-3xl">🕯️</span>
+        <div class="flex-1">
+            <p class="text-amber-100 font-semibold text-sm" id="notifTitle">سِراج بيفكرك</p>
+            <p class="text-amber-200/70 text-xs" id="notifBody">وقت القراءة والتأمل اليومي 📖</p>
+        </div>
+        <button onclick="dismissNotif()" class="text-amber-300/50 text-xl px-2">✕</button>
+    </div>
+</div>
+
+<!-- SPLASH -->
+<div id="splashScreen">
+    <div class="splash-logo text-8xl mb-6">🕯️</div>
+    <h1 class="splash-text text-5xl font-bold text-amber-100 mb-4" style="text-shadow:0 0 40px rgba(251,191,36,.3)">سِراج</h1>
+    <p class="splash-verse text-amber-200/60 text-sm verse-text text-center px-8 mb-8">"سِراجٌ لِرِجلي كلامُكَ، ونورٌ لِسَبيلي"</p>
+    <div class="splash-loader"><div class="loader-bar"><div class="loader-progress"></div></div><p class="text-amber-300/40 text-xs mt-3 text-center">جاري التحميل...</p></div>
+</div>
+
+<!-- ===== MAIN PAGE ===== -->
+<div id="mainPage" class="page">
+    <div class="max-w-lg mx-auto px-5 pt-8 pb-32 relative z-10">
+        <header class="text-center mb-8">
+            <div class="inline-block mb-3"><span class="text-5xl">🕯️</span></div>
+            <p class="text-amber-300/70 text-sm mb-1" id="greeting"></p>
+            <h1 class="text-4xl font-bold text-amber-100 mb-2" style="text-shadow:0 0 30px rgba(251,191,36,.2)">سِراج</h1>
+            <p class="text-amber-200/40 text-xs" id="todayDate"></p>
+            <div class="inline-flex items-center gap-2 mt-3 px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/20 text-emerald-300 text-[11px]">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>التحديث اليومي مفعل تلقائياً</span>
+            </div>
+        </header>
+
+        <section class="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur rounded-3xl p-6 border border-amber-400/10 mb-8">
+            <h2 class="text-center text-amber-300 text-sm font-semibold mb-4 flex items-center justify-center gap-2"><span class="w-6 h-px bg-amber-400/30"></span>✨ كلمة النهاردة ✨<span class="w-6 h-px bg-amber-400/30"></span></h2>
+            <p class="verse-text text-xl text-amber-50 leading-loose text-center mb-3" id="dailyVerse"></p>
+            <p class="text-amber-300/70 text-sm text-center font-semibold" id="dailyRef"></p>
+        </section>
+
+        <section class="mb-8">
+            <h2 class="text-center text-lg font-semibold text-amber-100 mb-2">إزيك مع ربنا النهاردة؟</h2>
+            <p class="text-center text-amber-200/40 text-xs mb-6">اختار إحساسك وابدأ رحلتك</p>
+            <div class="grid grid-cols-2 gap-4" id="moodGrid">
+                <div class="mood-card" data-mood="happy"><span class="text-4xl block mb-2">😊</span><span class="text-amber-100 font-semibold text-sm">فرحان</span><p class="text-amber-200/40 text-xs mt-1">شاكر ومبسوط</p></div>
+                <div class="mood-card" data-mood="sad"><span class="text-4xl block mb-2">😢</span><span class="text-amber-100 font-semibold text-sm">حزين</span><p class="text-amber-200/40 text-xs mt-1">محتاج تعزية</p></div>
+                <div class="mood-card" data-mood="anxious"><span class="text-4xl block mb-2">😰</span><span class="text-amber-100 font-semibold text-sm">قلقان</span><p class="text-amber-200/40 text-xs mt-1">محتاج سلام</p></div>
+                <div class="mood-card" data-mood="grateful"><span class="text-4xl block mb-2">🙏</span><span class="text-amber-100 font-semibold text-sm">شاكر</span><p class="text-amber-200/40 text-xs mt-1">قلبي ممتن</p></div>
+                <div class="mood-card" data-mood="lost"><span class="text-4xl block mb-2">😶</span><span class="text-amber-100 font-semibold text-sm">تايه</span><p class="text-amber-200/40 text-xs mt-1">محتاج إرشاد</p></div>
+                <div class="mood-card" data-mood="strong"><span class="text-4xl block mb-2">💪</span><span class="text-amber-100 font-semibold text-sm">قوي</span><p class="text-amber-200/40 text-xs mt-1">متمسك بربنا</p></div>
+            </div>
+        </section>
+        <div class="text-center mt-12 mb-4 opacity-60"><p class="text-xs text-amber-200/50 mb-1">فكرة وتصميم</p><p class="font-bold text-sm text-amber-300">جون سمير</p></div>
+    </div>
+    <nav class="bottom-nav"><div class="max-w-lg mx-auto flex justify-around">
+        <div class="nav-item active" data-page="mainPage"><svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>الرئيسية</span></div>
+        <div class="nav-item" data-page="journalPage"><svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0-2-.9-2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg><span>دفتر الروح</span></div>
+        <div class="nav-item" data-page="prayerListPage"><svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><span>الصلاة</span></div>
+        <div class="nav-item" data-page="challengesPage"><svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg><span>التحديات</span></div>
+    </div></nav>
+</div>
+
+<!-- ===== VERSE PAGE ===== -->
+<div id="versePage" class="page">
+    <div class="max-w-lg mx-auto px-5 py-8 min-h-screen flex flex-col relative z-10">
+        <button onclick="goToPage('mainPage')" class="self-start mb-6 text-amber-300/70 flex items-center gap-2"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>رجوع</button>
+        <div class="flex-1 flex flex-col items-center justify-center text-center">
+            <span class="text-6xl mb-6" id="verseEmoji"></span>
+            <h2 class="text-amber-300 text-sm font-semibold mb-4" id="verseMoodLabel"></h2>
+            <div class="bg-white/5 backdrop-blur rounded-3xl p-8 border border-amber-400/10 mb-8 w-full">
+                <p class="verse-text text-2xl text-amber-50 leading-loose mb-4" id="verseText"></p>
+                <p class="text-amber-300/70 text-sm font-semibold" id="verseRef"></p>
+            </div>
+            <button onclick="goToPage('meditationPage')" class="btn-primary text-lg px-10">تأمل في الكلمة ✨</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MEDITATION PAGE ===== -->
+<div id="meditationPage" class="page">
+    <div class="max-w-lg mx-auto px-5 py-8 min-h-screen flex flex-col relative z-10">
+        <button onclick="goToPage('versePage')" class="self-start mb-6 text-amber-300/70 flex items-center gap-2"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>السابق</button>
+        <div class="flex-1">
+            <div class="text-center mb-8"><span class="text-5xl mb-4 block">📖</span><h2 class="text-2xl font-bold text-amber-100 mb-2">تأمل في الكلمة</h2><p class="text-amber-200/50 text-sm">خلي الكلمة تتكلم لقلبك</p></div>
+            <div class="bg-white/5 backdrop-blur rounded-3xl p-6 border border-amber-400/10 mb-6">
+                <p class="verse-text text-xl text-amber-50 leading-loose mb-4 text-center" id="meditationVerse"></p>
+                <p class="text-amber-300/70 text-sm text-center font-semibold" id="meditationRef"></p>
+            </div>
+            <div class="bg-amber-400/5 rounded-2xl p-5 border border-amber-400/10"><h3 class="text-amber-300 font-semibold mb-3 flex items-center gap-2"><span>💭</span> تأمل</h3><p class="text-amber-100/80 leading-relaxed" id="meditationText"></p></div>
+        </div>
+        <div class="flex gap-3 mt-8"><button onclick="goToPage('versePage')" class="btn-secondary flex-1">السابق</button><button onclick="goToPage('prayerPage')" class="btn-primary flex-1">صلّ 🙏</button></div>
+    </div>
+</div>
+
+<!-- ===== PRAYER PAGE ===== -->
+<div id="prayerPage" class="page">
+    <div class="max-w-lg mx-auto px-5 py-8 min-h-screen flex flex-col relative z-10">
+        <button onclick="goToPage('meditationPage')" class="self-start mb-6 text-amber-300/70 flex items-center gap-2"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>السابق</button>
+        <div class="flex-1">
+            <div class="text-center mb-8"><span class="text-5xl mb-4 block">🙏</span><h2 class="text-2xl font-bold text-amber-100 mb-2">لحظة صلاة</h2><p class="text-amber-200/50 text-sm">ارفع قلبك لربنا</p></div>
+            <div class="bg-gradient-to-br from-amber-400/10 to-amber-400/5 rounded-3xl p-6 border border-amber-400/20"><p class="verse-text text-xl text-amber-50 leading-loose text-center" id="prayerText"></p></div>
+            <div class="text-center mt-8"><p class="text-amber-200/40 text-sm">خد وقتك في الصلاة... ربنا سامعك 💛</p></div>
+        </div>
+        <div class="flex gap-3 mt-8"><button onclick="goToPage('meditationPage')" class="btn-secondary flex-1">السابق</button><button onclick="goToPage('dialogPage')" class="btn-primary flex-1">اكتب تأملك ✍️</button></div>
+    </div>
+</div>
+
+<!-- ===== DIALOG PAGE ===== -->
+<div id="dialogPage" class="page">
+    <div class="max-w-lg mx-auto px-5 py-8 min-h-screen flex flex-col relative z-10">
+        <button onclick="goToPage('prayerPage')" class="self-start mb-6 text-amber-300/70 flex items-center gap-2"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>السابق</button>
+        <div class="flex-1">
+            <div class="text-center mb-6"><span class="text-5xl mb-4 block">💬</span><h2 class="text-2xl font-bold text-amber-100 mb-2">حوار مع الله</h2><p class="text-amber-200/50 text-sm">اختر سؤال وخلي قلبك يجاوب</p></div>
+            <div class="mb-6" id="questionsContainer"></div>
+            <div class="mb-4"><label class="text-amber-300 text-sm font-semibold mb-2 block">اكتب اللي على قلبك...</label><textarea id="journalInput" class="custom-textarea" placeholder="هنا مساحتك الآمنة... اكتب بحرية 💛"></textarea></div>
+        </div>
+        <div class="flex gap-3 mt-4 pb-4"><button onclick="goToPage('prayerPage')" class="btn-secondary flex-1">السابق</button><button onclick="saveToJournal()" class="btn-primary flex-1">احفظ في دفتر الروح 📖</button></div>
+    </div>
+</div>
+
+<!-- ===== PRAYER LIST PAGE ===== -->
+<div id="prayerListPage" class="page">
+    <div class="max-w-lg mx-auto px-5 pt-8 pb-32 relative z-10">
+        <div class="text-center mb-8"><span class="text-5xl mb-4 block">🙏</span><h2 class="text-2xl font-bold text-amber-100 mb-2">ركن الصلاة</h2><p class="text-amber-200/50 text-sm">صلوات قصيرة تساعدك تقف قدام ربنا</p></div>
+        <div class="space-y-4">
+            <div class="bg-white/5 rounded-2xl p-5 border border-amber-400/10"><h3 class="text-amber-200 font-semibold mb-2">🌅 صلاة الصباح</h3><p class="text-amber-50/80 leading-relaxed text-sm">يا رب، املأ يومي بنورك، ووجّه قلبي وفكري وخطواتي، وخليني أعيش النهاردة في سلام ومحبة. آمين.</p></div>
+            <div class="bg-white/5 rounded-2xl p-5 border border-amber-400/10"><h3 class="text-amber-200 font-semibold mb-2">😰 صلاة وقت التعب</h3><p class="text-amber-50/80 leading-relaxed text-sm">يا رب، أنا تعبان ومحتاجك. قويني لما أضعف، وهدّي قلبي، واديني نعمة أكمل اليوم معاك. آمين.</p></div>
+            <div class="bg-white/5 rounded-2xl p-5 border border-amber-400/10"><h3 class="text-amber-200 font-semibold mb-2">🌙 صلاة المساء</h3><p class="text-amber-50/80 leading-relaxed text-sm">أشكرك يا رب على اليوم ده. سامحني على أي تقصير، واديني راحة وسلام وأنا بنام في حضنك. آمين.</p></div>
+            <div class="bg-white/5 rounded-2xl p-5 border border-amber-400/10"><h3 class="text-amber-200 font-semibold mb-2">💛 صلاة شكر</h3><p class="text-amber-50/80 leading-relaxed text-sm">يا رب، شكراً على كل حاجة. شكراً على الصحة والأهل والأصحاب. قلبي ممتن ليك يا إلهي الصالح. آمين.</p></div>
+            <div class="bg-white/5 rounded-2xl p-5 border border-amber-400/10"><h3 class="text-amber-200 font-semibold mb-2">💪 صلاة للقوة</h3><p class="text-amber-50/80 leading-relaxed text-sm">يا رب، محتاج قوتك النهاردة. لوحدي مقدرش، بس معاك أقدر كل حاجة. قويني في ضعفي. آمين.</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== CHALLENGES PAGE ===== -->
+<div id="challengesPage" class="page">
+    <div class="max-w-lg mx-auto px-5 pt-8 pb-32 relative z-10">
+        <div class="text-center mb-6">
+            <span class="text-5xl mb-4 block">🏆</span>
+            <h2 class="text-2xl font-bold text-amber-100 mb-2">التحديات الروحية</h2>
+            <p class="text-amber-200/50 text-sm">اشترك في تحدي وكل يوم تخلصه الشمعة تنور 🕯️</p>
+        </div>
+        <!-- Active Challenge Status -->
+        <div id="activeChallengeStatus" class="hidden mb-6"></div>
+        <!-- Challenge List -->
+        <div id="challengesList" class="space-y-4"></div>
+    </div>
+</div>
+
+<!-- ===== CHALLENGE DETAIL PAGE ===== -->
+<div id="challengeDetailPage" class="page">
+    <div class="max-w-lg mx-auto px-5 py-8 min-h-screen flex flex-col relative z-10">
+        <button onclick="goToPage('challengesPage')" class="self-start mb-6 text-amber-300/70 flex items-center gap-2"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>رجوع</button>
+        <div class="flex-1">
+            <div class="text-center mb-6">
+                <span class="text-5xl mb-3 block" id="cdEmoji"></span>
+                <h2 class="text-2xl font-bold text-amber-100 mb-2" id="cdTitle"></h2>
+                <p class="text-amber-200/50 text-sm" id="cdDesc"></p>
+            </div>
+            <!-- Candle Progress -->
+            <div class="bg-white/5 rounded-3xl p-6 border border-amber-400/10 mb-6">
+                <p class="text-amber-300 text-sm font-semibold mb-4 text-center">تقدمك في التحدي</p>
+                <div class="flex justify-center gap-3 flex-wrap" id="cdCandles"></div>
+                <p class="text-center text-amber-200/50 text-xs mt-4" id="cdProgress"></p>
+            </div>
+            <!-- Today Task -->
+            <div class="bg-amber-400/5 rounded-2xl p-5 border border-amber-400/10 mb-6">
+                <h3 class="text-amber-300 font-semibold mb-3">📋 مهمة اليوم</h3>
+                <p class="text-amber-100/80 text-sm leading-relaxed" id="cdTodayTask"></p>
+            </div>
+            <button onclick="completeTodayChallenge()" id="cdCompleteBtn" class="btn-primary w-full text-lg">خلصت مهمة اليوم ✅</button>
+            <p id="cdDoneMsg" class="hidden text-center text-emerald-400 mt-4 font-semibold">🎉 برافو! شمعة اليوم نورت!</p>
+        </div>
+    </div>
+</div>
+
+<!-- ===== JOURNAL PAGE ===== -->
+<div id="journalPage" class="page">
+    <div class="max-w-lg mx-auto px-5 pt-8 pb-32 relative z-10">
+        <div class="text-center mb-8"><span class="text-5xl mb-4 block">📖</span><h2 class="text-2xl font-bold text-amber-100 mb-2">دفتر الروح</h2></div>
+        <div id="journalEntries"></div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="fixed top-10 left-1/2 -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-full shadow-lg z-[300] transition-all duration-300 opacity-0 -translate-y-4 pointer-events-none"><span>✓ تم الحفظ في دفتر الروح</span></div>
+
+<script>
+// ========== UTILITIES ==========
+function getDayOfYear(){const n=new Date(),s=new Date(n.getFullYear(),0,0);return Math.floor((n-s)/864e5)}
+function dayIndex(len){return(getDayOfYear()-1)%len}
+
+// ========== DAILY VERSES ==========
+const dailyVerses=[
+{verse:"هذا هُوَ اليَومُ الَّذي صَنَعَهُ الرَّبُّ، نَبتَهِجُ ونَفرَحُ فيهِ.",ref:"مزمور ١١٨: ٢٤"},
+{verse:"لأَنِّي عَرَفتُ الأَفكارَ الَّتي أَنا مُفتَكِرٌ بِها عَنكُم، أَفكارَ سَلامٍ لا شَرّ.",ref:"إرميا ٢٩: ١١"},
+{verse:"تَعالَوا إِلَيَّ يا جَميعَ المُتعَبينَ والمُثقَلينَ، وأَنا أُريحُكُم.",ref:"متى ١١: ٢٨"},
+{verse:"الرَّبُّ راعِيَّ فَلا يُعوِزُني شَيءٌ.",ref:"مزمور ٢٣: ١"},
+{verse:"لا تَخَف لأَنِّي مَعَكَ. لا تَتَلَفَّت لأَنِّي إِلهُكَ.",ref:"إشعياء ٤١: ١٠"},
+{verse:"أَستَطيعُ كُلَّ شَيءٍ في المَسيحِ الَّذي يُقَوّيني.",ref:"فيلبي ٤: ١٣"},
+{verse:"كُلُّ الأَشياءِ تَعمَلُ مَعًا لِلخَيرِ لِلَّذينَ يُحِبّونَ اللهَ.",ref:"رومية ٨: ٢٨"}
+];
+
+// ========== MOOD DATA ==========
+const moodData={
+happy:{emoji:"😊",label:"فرحان",items:[
+{verse:"اِفرَحوا في الرَّبِّ كُلَّ حينٍ، وأَقولُ أَيضًا: اِفرَحوا.",ref:"فيلبي ٤: ٤",meditation:"فرحك ده مش صدفة، ده هدية من ربنا. الفرح الحقيقي مش في الظروف، ده في وجود ربنا معاك.",prayer:"يا رب، شكراً على الفرح اللي في قلبي. ساعدني أفضل فرحان بيك.",questions:["إيه اللي فرّحك النهاردة بالظبط؟","إزاي تقدر تشارك الفرح ده مع حد تاني؟","إزاي الفرح ده يقربك أكتر من ربنا؟"]},
+{verse:"هَذا هُوَ اليَومُ الَّذي صَنَعَهُ الرَّبُّ، نَبتَهِجُ ونَفرَحُ فيهِ.",ref:"مزمور ١١٨: ٢٤",meditation:"كل يوم هو فرصة جديدة نفرح فيها بخلقة ربنا.",prayer:"يا رب، بشكرك على اليوم الجديد وعلى كل تفصيلة مفرحة حطيتها فيه.",questions:["إيه أحلى حاجة حصلتلك النهاردة؟","مين الشخص اللي خلى يومك أحلى؟","إيه النعمة اللي مخلياك مبتهج؟"]}
+]},
+sad:{emoji:"😢",label:"حزين",items:[
+{verse:"اَلرَّبُّ قَريبٌ لِمُنكَسِري القُلوبِ.",ref:"مزمور ٣٤: ١٨",meditation:"ربنا شايف دموعك ومش بعيد عنك.",prayer:"يا رب، قلبي تعبان ومحتاجك. امسح دموعي وطمّني.",questions:["إيه اللي بيحزنك دلوقتي؟","لو ربنا قاعد جنبك، عايز تقوله إيه؟","إيه اللي محتاجه من ربنا النهاردة؟"]},
+{verse:"قَد طَلَبتُكِ بِاسمِكِ. أَنتِ لي.",ref:"إشعياء ٤٣: ١",meditation:"ربنا بيفكرك إنه عارفك بالاسم وإنت غالي عليه.",prayer:"يا رب، كلمتك بتطمني إني بتاعك ومحفوظ في إيدك.",questions:["ليه حاسس بالوحدة؟","إيه اللي يطمنك لما تفتكر إنك بتاع ربنا؟","إزاي ممكن تسيب الحزن بين إيديه؟"]}
+]},
+anxious:{emoji:"😰",label:"قلقان",items:[
+{verse:"لا تَهتَمّوا بِشَيءٍ، بَل في كُلِّ شَيءٍ بِالصَّلاةِ والدُّعاءِ مَعَ الشُّكرِ.",ref:"فيلبي ٤: ٦",meditation:"ربنا بيقولك سيب الحمل عليه.",prayer:"يا رب، بسلملك كل اللي بيقلقني، امليني بسلامك.",questions:["إيه أكتر حاجة بتقلقك؟","لو سلمت القلق ده لربنا، هتحس بإيه؟","إيه الخطوة الصغيرة اللي تقدر تاخدها النهاردة؟"]},
+{verse:"سَلامًا أَترُكُ لَكُم، سَلامي أُعطيكُم.",ref:"يوحنا ١٤: ٢٧",meditation:"سلام يسوع مش معناه إن مفيش مشاكل، معناه إن في هدوء جواك.",prayer:"يا يسوع، اديني سلامك اللي العالم ميقدرش ياخده مني.",questions:["إيه الموقف اللي محتاج فيه سلام ربنا؟","إزاي القلق بيمنعك من الثقة في ربنا؟","صلي صلاة تسليم واكتب إحساسك بعدها."]}
+]},
+grateful:{emoji:"🙏",label:"شاكر",items:[
+{verse:"بارِكي يا نَفسي الرَّبَّ، ولا تَنسَيْ كُلَّ حَسَناتِهِ.",ref:"مزمور ١٠٣: ٢",meditation:"الشكر بيفتح عينيك تشوف نعم ربنا.",prayer:"يا رب، شكراً على كل حاجة.",questions:["اكتب ٣ حاجات شاكر عليهم النهاردة","إيه النعمة اللي كنت ناسيها وافتكرتها؟","مين الشخص اللي عايز تشكر ربنا عليه؟"]},
+{verse:"اُشكُروا في كُلِّ شَيءٍ.",ref:"١ تسالونيكي ٥: ١٨",meditation:"الشكر في حد ذاته بيغير منظورنا للحياة.",prayer:"أشكرك يا إلهي في كل حال.",questions:["إيه الموقف الصعب اللي قدرت تلمح فيه إيد ربنا؟","إزاي تقدر تعبر عن شكرك لحد قريب منك النهاردة؟"]}
+]},
+lost:{emoji:"😶",label:"تايه",items:[
+{verse:"أَنا هُوَ الطَّريقُ والحَقُّ والحَياةُ.",ref:"يوحنا ١٤: ٦",meditation:"يسوع بيقولك أنا الطريق. امشي معاه خطوة خطوة.",prayer:"يا رب، حاسس إني تايه. نورلي الخطوة الجاية بس.",questions:["إيه اللي خلاك تحس إنك تايه؟","لو ربنا بيرشدك، فين تتخيل هيوديك؟","إيه الخطوة الواحدة اللي تقدر تاخدها النهاردة؟"]},
+{verse:"سِراجٌ لِرِجلي كَلامُكَ ونورٌ لِسَبيلي.",ref:"مزمور ١١٩: ١٠٥",meditation:"كلام ربنا هو الكشاف اللي بينور خطوة بخطوة.",prayer:"نور طريقي يا رب، وجه خطواتي حسب مشيئتك.",questions:["إيه القرار اللي محتاج إرشاد ربنا فيه؟","هل خصصت وقت تسمع فيه صوت ربنا في كلمته؟"]}
+]},
+strong:{emoji:"💪",label:"قوي",items:[
+{verse:"أَستَطيعُ كُلَّ شَيءٍ في المَسيحِ الَّذي يُقَوّيني.",ref:"فيلبي ٤: ١٣",meditation:"القوة اللي حاسس بيها من ربنا. استخدمها صح.",prayer:"يا رب، ساعدني أستخدم القوة دي لمجدك.",questions:["إيه مصدر القوة اللي حاسس بيها؟","إزاي تقدر تستخدمها لمجد ربنا؟","مين اللي يحتاج تشجيعك النهاردة؟"]},
+{verse:"اَلرَّبُّ قُوَّتي وتَرنُّمي.",ref:"خروج ١٥: ٢",meditation:"لما ندرك إن ربنا هو مصدر قوتنا، الخوف بيختفي.",prayer:"بسبحك يا رب لأنك سندي وقوتي.",questions:["إيه التحدي اللي انتصرت عليه بقوة ربنا؟","إزاي تقدر تبني على القوة دي الأيام الجاية؟"]}
+]}
+};
+
+// ========== CHALLENGES DATA ==========
+const allChallenges = [
+    {id:"read7",emoji:"📖",title:"تحدي القراءة — ٧ أيام",desc:"اقرأ إصحاح من الكتاب المقدس كل يوم لمدة أسبوع",days:7,tasks:["اقرأ مزمور ٢٣ وتأمل فيه","اقرأ متى ٥: ١-١٦ واختار آية","اقرأ رومية ٨: ٢٨-٣٩ ببطء","اقرأ يوحنا ١٥: ١-١٧ وركز على الثبات","اقرأ فيلبي ٤: ٤-١٣ واكتب اللي لمسك","اقرأ إشعياء ٤١: ١٠-١٣ واحفظ آية","اقرأ مزمور ١٣٩ كامل واشكر ربنا"]},
+    {id:"pray7",emoji:"🙏",title:"تحدي الصلاة — ٧ أيام",desc:"صلّي ١٠ دقائق كل يوم بتركيز",days:7,tasks:["صلّي وقول لربنا إيه أكتر حاجة على قلبك","صلّي من أجل شخص بتحبه بالاسم","صلّي صلاة شكر فقط من غير طلبات","صلّي واسأل ربنا: عايزني أعمل إيه النهاردة؟","صلّي من أجل شخص زعلان منك أو زعلتك","صلّي وسبّح ربنا بأغنية أو ترنيمة","صلّي من أجل مصر والعالم كله"]},
+    {id:"thanks7",emoji:"💛",title:"تحدي الامتنان — ٧ أيام",desc:"كل يوم اكتب ٣ حاجات شاكر ربنا عليها",days:7,tasks:["اكتب ٣ نعم صحية شاكر عليها","اكتب ٣ أشخاص شاكر ربنا إنهم في حياتك","اكتب ٣ مواقف ربنا نجاك فيها","اكتب ٣ حاجات بسيطة بتفرحك كل يوم","اكتب ٣ صفات في نفسك شاكر عليها","اكتب ٣ فرص ربنا فتحها قدامك","اكتب ٣ ذكريات حلوة بتشكر ربنا عليها"]},
+    {id:"serve5",emoji:"🤝",title:"تحدي الخدمة — ٥ أيام",desc:"اعمل عمل خير صغير كل يوم",days:5,tasks:["شجع حد محتاج كلمة حلوة","ساعد حد في شغل أو مذاكرة","ابعت رسالة محبة لحد مقربتش منه من زمان","تبرع بحاجة مش محتاجها لحد يستفيد منها","صلّي من أجل ٥ أشخاص بالاسم"]},
+    {id:"silence3",emoji:"🤫",title:"تحدي الصمت — ٣ أيام",desc:"خصص ١٥ دقيقة سكوت مع ربنا بدون كلام",days:3,tasks:["اقعد ١٥ دقيقة في سكوت وافتح قلبك لربنا","اقعد في مكان هادي واسمع صوت ربنا جواك","اقعد مع ربنا واكتب أي كلمة حسيت بيها"]},
+    {id:"memorize7",emoji:"🧠",title:"تحدي الحفظ — ٧ أيام",desc:"احفظ آية جديدة كل يوم",days:7,tasks:["احفظ: الرب راعيّ فلا يعوزني شيء","احفظ: لا تخف لأني معك","احفظ: تعالوا إليّ يا جميع المتعبين وأنا أريحكم","احفظ: أستطيع كل شيء في المسيح الذي يقويني","احفظ: سراجٌ لرجلي كلامك ونورٌ لسبيلي","احفظ: كل الأشياء تعمل معاً للخير","احفظ: لا تهتموا بشيء بل في كل شيء بالصلاة"]},
+    {id:"fast3",emoji:"🍞",title:"تحدي الصوم — ٣ أيام",desc:"صوم عن حاجة معينة (سوشيال ميديا / أكل / شكوى)",days:3,tasks:["صوم عن السوشيال ميديا النهاردة واقرأ الكتاب بدلها","صوم عن الشكوى: قول شكراً بدل كل شكوى","صوم عن حاجة بتحبها وقدمها لربنا"]},
+    {id:"worship5",emoji:"🎵",title:"تحدي التسبيح — ٥ أيام",desc:"سبّح ربنا ١٥ دقيقة كل يوم",days:5,tasks:["اسمع ترنيمة وسبّح معاها من قلبك","اكتب ٣ صفات لربنا وسبحه عليها","سبّح ربنا في الصبح قبل ما تبدأ يومك","سبّح ربنا بصوت عالي حتى لو لوحدك","اسمع ترنيمة جديدة وخلي قلبك يتأمل فيها"]}
+];
+
+// ========== STATE ==========
+let currentMood = null;
+let selectedQuestion = null;
+let journalEntries = JSON.parse(localStorage.getItem('sirajJournal')) || [];
+let challengeState = JSON.parse(localStorage.getItem('sirajChallenges')) || {};
+let lastRenderedDay = getDayOfYear();
+let currentChallengeId = null;
+
+// ========== NOTIFICATIONS SYSTEM ==========
+let notifInterval = null;
+
+function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+}
+
+function markTodayAsActive() {
+    localStorage.setItem('sirajLastActiveDay', getTodayKey());
+}
+
+function wasActiveToday() {
+    const lastActive = localStorage.getItem('sirajLastActiveDay');
+    return lastActive === getTodayKey();
+}
+
+function shouldSendNotif() {
+    // If user was active today, don't send any notifications
+    if (wasActiveToday()) return false;
+    
+    const hour = new Date().getHours();
+    // Stop after 12 AM, resume at 9 AM
+    if (hour >= 0 && hour < 9) return false;
+    return true;
+}
+
+function getNotifMessage() {
+    const messages = [
+        {title: "🕯️ سِراج بيفكرك", body: "وقت القراءة والتأمل اليومي 📖"},
+        {title: "📖 كلمة النهاردة مستنياك", body: "افتح سِراج واقرأ الآية اللي ربنا عايز يقولهالك"},
+        {title: "🙏 وقت الصلاة", body: "خد دقيقة مع ربنا... هو مستنيك"},
+        {title: "✨ تأملت النهاردة؟", body: "ربنا عنده كلمة ليك النهاردة"},
+        {title: "💛 افتكر تشكر", body: "اكتب حاجة واحدة شاكر ربنا عليها"},
+    ];
+    return messages[Math.floor(Math.random() * messages.length)];
+}
+
+function showNotifBanner(title, body) {
+    document.getElementById('notifTitle').textContent = title;
+    document.getElementById('notifBody').textContent = body;
+    document.getElementById('notifBanner').classList.add('show');
+    
+    setTimeout(() => dismissNotif(), 10000);
+}
+
+function dismissNotif() {
+    document.getElementById('notifBanner').classList.remove('show');
+}
+
+function startNotifSystem() {
+    // Check every hour
+    notifInterval = setInterval(() => {
+        if (!shouldSendNotif()) return;
+        
+        const msg = getNotifMessage();
+        showNotifBanner(msg.title, msg.body);
+        
+        // Also try browser notifications
+        if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(msg.title, { body: msg.body, icon: '🕯️' });
+        }
+    }, 60 * 60 * 1000); // Every hour
+    
+    // First reminder after 1 hour of inactivity
+    setTimeout(() => {
+        if (shouldSendNotif()) {
+            const msg = getNotifMessage();
+            showNotifBanner(msg.title, msg.body);
+        }
+    }, 60 * 60 * 1000);
+}
+
+function requestNotifPermission() {
+    if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
+}
+
+// Mark user as active when they open or use the app
+function registerUserActivity() {
+    markTodayAsActive();
+}
+
+// Track when app is opened
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+        registerUserActivity();
+        dismissNotif();
+    }
+});
+
+// Also register on any click/touch
+document.addEventListener('click', registerUserActivity, { once: true });
+
+// ========== CHALLENGE FUNCTIONS ==========
+function getChallengeProgress(id) {
+    if (!challengeState[id]) return null;
+    return challengeState[id];
+}
+
+function subscribeToChallengeById(id) {
+    const ch = allChallenges.find(c => c.id === id);
+    if (!ch) return;
+    
+    challengeState[id] = {
+        subscribed: true,
+        startDay: getDayOfYear(),
+        completedDays: [],
+        totalDays: ch.days
+    };
+    localStorage.setItem('sirajChallenges', JSON.stringify(challengeState));
+    openChallengeDetail(id);
+}
+
+function openChallengeDetail(id) {
+    currentChallengeId = id;
+    const ch = allChallenges.find(c => c.id === id);
+    const progress = getChallengeProgress(id);
+    
+    document.getElementById('cdEmoji').textContent = ch.emoji;
+    document.getElementById('cdTitle').textContent = ch.title;
+    document.getElementById('cdDesc').textContent = ch.desc;
+    
+    // Render candles
+    let candlesHtml = '';
+    for (let i = 0; i < ch.days; i++) {
+        const isLit = progress && progress.completedDays.includes(i);
+        candlesHtml += `<div class="flex flex-col items-center">
+            <span class="text-3xl candle ${isLit ? 'lit' : 'unlit'}">${isLit ? '🕯️' : '🕯️'}</span>
+            <span class="text-[10px] mt-1 ${isLit ? 'text-amber-300' : 'text-amber-200/30'}">يوم ${i+1}</span>
+        </div>`;
+    }
+    document.getElementById('cdCandles').innerHTML = candlesHtml;
+    
+    const done = progress ? progress.completedDays.length : 0;
+    document.getElementById('cdProgress').textContent = `${done} من ${ch.days} أيام مكتملة`;
+    
+    // Today's task
+    const currentDayIndex = progress ? Math.min(progress.completedDays.length, ch.days - 1) : 0;
+    document.getElementById('cdTodayTask').textContent = ch.tasks[currentDayIndex];
+    
+    // Button state
+    const todayNum = getDayOfYear();
+    const alreadyDoneToday = progress && progress.completedDays.includes(currentDayIndex) || (progress && progress.lastCompletedDay === todayNum);
+    const allDone = done >= ch.days;
+    
+    const btn = document.getElementById('cdCompleteBtn');
+    const doneMsg = document.getElementById('cdDoneMsg');
+    
+    if (allDone) {
+        btn.classList.add('hidden');
+        doneMsg.classList.remove('hidden');
+        doneMsg.textContent = '🏆 مبروك! خلصت التحدي كله!';
+    } else if (alreadyDoneToday) {
+        btn.classList.add('hidden');
+        doneMsg.classList.remove('hidden');
+        doneMsg.textContent = '✅ خلصت مهمة اليوم! ارجع بكرة للمهمة الجاية';
+    } else {
+        btn.classList.remove('hidden');
+        doneMsg.classList.add('hidden');
+    }
+    
+    goToPage('challengeDetailPage');
+}
+
+function completeTodayChallenge() {
+    if (!currentChallengeId) return;
+    const progress = challengeState[currentChallengeId];
+    if (!progress) return;
+    
+    const nextDay = progress.completedDays.length;
+    if (nextDay >= progress.totalDays) return;
+    
+    progress.completedDays.push(nextDay);
+    progress.lastCompletedDay = getDayOfYear();
+    localStorage.setItem('sirajChallenges', JSON.stringify(challengeState));
+    
+    // Re-render
+    openChallengeDetail(currentChallengeId);
+    
+    // Show celebration
+    showToast('🕯️ شمعة اليوم نورت! برافو عليك');
+}
+
+function renderChallengesPage() {
+    const container = document.getElementById('challengesList');
+    
+    // Separate subscribed and available
+    const subscribed = allChallenges.filter(c => challengeState[c.id] && challengeState[c.id].subscribed);
+    const available = allChallenges.filter(c => !challengeState[c.id] || !challengeState[c.id].subscribed);
+    
+    let html = '';
+    
+    // Active challenges status
+    const statusEl = document.getElementById('activeChallengeStatus');
+    if (subscribed.length > 0) {
+        let statusHtml = '<h3 class="text-amber-300 font-semibold mb-3">🔥 تحدياتك النشطة</h3>';
+        subscribed.forEach(ch => {
+            const p = challengeState[ch.id];
+            const done = p.completedDays.length;
+            const pct = Math.round((done / ch.days) * 100);
+            const allDone = done >= ch.days;
+            statusHtml += `
+            <div class="bg-gradient-to-br from-amber-400/15 to-amber-400/5 rounded-2xl p-4 border border-amber-400/20 mb-3 cursor-pointer" onclick="openChallengeDetail('${ch.id}')">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">${ch.emoji}</span>
+                        <span class="text-amber-100 font-semibold text-sm">${ch.title}</span>
+                    </div>
+                    <span class="text-xs ${allDone ? 'text-emerald-400' : 'text-amber-300'}">${allDone ? '🏆 مكتمل' : done+'/'+ch.days}</span>
+                </div>
+                <div class="w-full h-2 bg-amber-900/30 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-500 ${allDone ? 'bg-emerald-400' : 'bg-amber-400'}" style="width:${pct}%"></div>
+                </div>
+            </div>`;
+        });
+        statusEl.innerHTML = statusHtml;
+        statusEl.classList.remove('hidden');
+    } else {
+        statusEl.classList.add('hidden');
+    }
+    
+    // Available challenges
+    if (available.length > 0) {
+        html += '<h3 class="text-amber-300 font-semibold mb-3">✨ تحديات متاحة — اشترك!</h3>';
+        available.forEach(ch => {
+            html += `
+            <div class="bg-white/5 rounded-2xl p-5 border border-amber-400/10 mb-3">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="text-3xl">${ch.emoji}</span>
+                    <div class="flex-1">
+                        <h3 class="text-amber-100 font-semibold text-sm">${ch.title}</h3>
+                        <p class="text-amber-200/50 text-xs">${ch.desc}</p>
+                        <p class="text-amber-300/40 text-xs mt-1">⏱ ${ch.days} أيام</p>
+                    </div>
+                </div>
+                <button onclick="subscribeToChallengeById('${ch.id}')" class="btn-primary w-full text-sm py-3">اشترك في التحدي 🔥</button>
+            </div>`;
+        });
+    }
+    
+    container.innerHTML = html;
+}
+
+// ========== NAVIGATION ==========
+function goToPage(pageId) {
+    const target = document.getElementById(pageId);
+    if (!target) return;
+    
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    target.classList.add('active');
+    
+    const flowPages = ['versePage','meditationPage','prayerPage','dialogPage','challengeDetailPage'];
+    if (!flowPages.includes(pageId) && !target.querySelector('.bottom-nav')) {
+        const nav = document.querySelector('#mainPage .bottom-nav').cloneNode(true);
+        target.appendChild(nav);
+    }
+    
+    document.querySelectorAll('.nav-item').forEach(n => {
+        n.classList.remove('active');
+        if (n.dataset.page === pageId) n.classList.add('active');
+    });
+    
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.onclick = () => goToPage(item.dataset.page);
+    });
+    
+    if (pageId === 'challengesPage') renderChallengesPage();
+    
+    window.scrollTo(0, 0);
+}
+
+// ========== MOOD FLOW ==========
+function selectMood(mood) {
+    currentMood = mood;
+    const moodObj = moodData[mood];
+    const data = moodObj.items[dayIndex(moodObj.items.length)];
+    
+    document.getElementById('verseEmoji').textContent = moodObj.emoji;
+    document.getElementById('verseMoodLabel').textContent = moodObj.label;
+    document.getElementById('verseText').textContent = data.verse;
+    document.getElementById('verseRef').textContent = data.ref;
+    document.getElementById('meditationVerse').textContent = data.verse;
+    document.getElementById('meditationRef').textContent = data.ref;
+    document.getElementById('meditationText').textContent = data.meditation;
+    document.getElementById('prayerText').textContent = data.prayer;
+    
+    document.getElementById('questionsContainer').innerHTML = data.questions.map((q,i) =>
+        `<div class="question-card" onclick="selectQuestion(${i},this)"><p class="text-amber-100 text-sm">${q}</p></div>`
+    ).join('');
+    
+    goToPage('versePage');
+}
+
+function selectQuestion(i, el) {
+    selectedQuestion = i;
+    document.querySelectorAll('.question-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+}
+
+// ========== JOURNAL ==========
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.querySelector('span').textContent = msg;
+    t.classList.remove('opacity-0','-translate-y-4','pointer-events-none');
+    setTimeout(() => t.classList.add('opacity-0','-translate-y-4','pointer-events-none'), 2500);
+}
+
+function saveToJournal() {
+    const text = document.getElementById('journalInput').value.trim();
+    if (!text && selectedQuestion === null) { alert('اكتب حاجة الأول أو اختار سؤال'); return; }
+    
+    const moodObj = moodData[currentMood];
+    const data = moodObj.items[dayIndex(moodObj.items.length)];
+    
+    journalEntries.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleDateString('ar-EG'),
+        time: new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}),
+        moodLabel: moodObj.label, moodEmoji: moodObj.emoji, verse: data.verse,
+        question: selectedQuestion !== null ? data.questions[selectedQuestion] : null,
+        reflection: text
+    });
+    localStorage.setItem('sirajJournal', JSON.stringify(journalEntries));
+    
+    showToast('✓ تم الحفظ في دفتر الروح');
+    document.getElementById('journalInput').value = '';
+    selectedQuestion = null;
+    renderJournal();
+    setTimeout(() => goToPage('journalPage'), 500);
+}
+
+function renderJournal() {
+    const c = document.getElementById('journalEntries');
+    if (!journalEntries.length) { c.innerHTML = '<div class="text-center py-12 text-amber-200/30"><span class="text-4xl block mb-4">✨</span><p>لسه مفيش تأملات</p><p class="text-sm">ابدأ رحلتك من الصفحة الرئيسية</p></div>'; return; }
+    c.innerHTML = journalEntries.map(e => `
+        <div class="journal-entry">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2"><span class="text-2xl">${e.moodEmoji}</span><span class="text-amber-300 text-sm font-semibold">${e.moodLabel}</span></div>
+                <div class="text-amber-200/40 text-xs">${e.date} - ${e.time}</div>
+            </div>
+            <p class="verse-text text-amber-100/80 text-sm mb-2">"${e.verse.substring(0,50)}..."</p>
+            ${e.question?`<p class="text-amber-300/60 text-xs mb-2">💭 ${e.question}</p>`:''}
+            <p class="text-amber-50 text-sm">${e.reflection}</p>
+        </div>`).join('');
+}
+
+// ========== DAY CHANGE WATCHER ==========
+function refreshDaily() {
+    const hour = new Date().getHours();
+    let g = "ليلة هادية 🌙";
+    if (hour>=5&&hour<12) g="صباح النور ☀️";
+    else if (hour>=12&&hour<17) g="نهار مبارك 🌤️";
+    else if (hour>=17&&hour<21) g="مساء الخير 🌅";
+    document.getElementById('greeting').textContent = g;
+    document.getElementById('todayDate').textContent = new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    
+    const v = dailyVerses[dayIndex(dailyVerses.length)];
+    document.getElementById('dailyVerse').textContent = v.verse;
+    document.getElementById('dailyRef').textContent = v.ref;
+    lastRenderedDay = getDayOfYear();
+}
+
+setInterval(() => { if (getDayOfYear() !== lastRenderedDay) refreshDaily(); }, 60000);
+
+// ========== INIT ==========
+function init() {
+    // Stars
+    const sc = document.getElementById('stars');
+    for (let i=0;i<60;i++){const s=document.createElement('div');s.className='star';s.style.width=(Math.random()*3+1)+'px';s.style.height=s.style.width;s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=Math.random()*5+'s';sc.appendChild(s)}
+    
+    // Splash
+    setTimeout(()=>{document.getElementById('splashScreen').classList.add('hide');setTimeout(()=>{document.getElementById('splashScreen').style.display='none';document.getElementById('mainPage').classList.add('active')},800)},2500);
+    
+    // Daily content
+    refreshDaily();
+    
+    // Mood cards
+    document.querySelectorAll('.mood-card').forEach(c=>c.onclick=()=>selectMood(c.dataset.mood));
+    
+    // Nav
+    document.querySelectorAll('.nav-item').forEach(i=>i.onclick=()=>goToPage(i.dataset.page));
+    
+    // Journal
+    renderJournal();
+    
+    // Request notification permission
+    requestNotifPermission();
+    
+    // Start notification system
+    startNotifSystem();
+    
+    // Mark today as active - user opened the app!
+    registerUserActivity();
+}
+
+init();
+</script>
+</body>
+</html>
